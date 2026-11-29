@@ -20,7 +20,7 @@ def obtener_datos_base():
         tramite = cur.fetchone()[0]
         cur.execute("SELECT TOP 1 Nombre FROM dbo.Area")
         area = cur.fetchone()[0]
-        cur.execute("SELECT TOP 1 NombreUsuario FROM dbo.Usuario WHERE Activo = 1")
+        cur.execute("SELECT TOP 1 NombreUsuario FROM dbo.Usuario WHERE NombreUsuario = 'mesa01'")
         usuario = cur.fetchone()[0]
         return id_persona, tramite, area, usuario
     finally:
