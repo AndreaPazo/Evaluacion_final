@@ -3,12 +3,13 @@
 
 
 from data.areas import determinar_area_por_tramite
-from data.expedientes import crear_expediente, buscar_expediente
+from data.expedientes import crear_expediente, buscar_expediente, guardar_expediente
 from data.personas import validar_documento
 from data.tramites import CANALES, TRAMITES
 from funcionario.procesamiento import cambiar_estado
 from servicios.historial import registrar_historial
 from servicios.notificaciones import notificar_registro, notificar_derivacion, notificar_anulacion
+from data.conexion import transaccion
 
 FIRMAS_VALIDAS = ("MANUSCRITA", "DIGITAL")
 
@@ -129,8 +130,16 @@ def derivar_documento(codigo, usuario):
         return None, "Expediente no encontrado."
     if exp["estado"] != "RECIBIDO":
         return None, f"Solo se deriva un expediente RECIBIDO (estado actual: {exp['estado']})."
-    cambiar_estado(exp, "DERIVADO", usuario,
-                   movimientos=[("DERIVACION", f"Derivado al área de {exp['area']}.")])
+    with transaccion() as cursor:
+        exp["estado"] = "DERIVADO"
+        guardar_expediente(exp, cursor=cursor)
+        registrar_historial(
+            exp,
+            "DERIVACION",
+            detalle=f"Derivado al área de {exp['area']}.",
+            usuario=usuario,
+            cursor=cursor,
+        )
     notificar_derivacion(exp)
     return exp, None
 
@@ -145,8 +154,17 @@ def anular_documento(codigo, motivo, usuario):
         return None, f"Solo se anula un expediente RECIBIDO (estado actual: {exp['estado']})."
     if not motivo.strip():
         return None, "El motivo de anulación es obligatorio."
-    cambiar_estado(exp, "ANULADO", usuario,
-                   cambios={"anulado": True, "motivo_anulacion": motivo.strip()},
-                   movimientos=[("ANULACION", f"Motivo: {motivo.strip()}")])
+    with transaccion() as cursor:
+        exp["estado"] = "ANULADO"
+        exp["anulado"] = True
+        exp["motivo_anulacion"] = motivo.strip()
+        guardar_expediente(exp, cursor=cursor)
+        registrar_historial(
+            exp,
+            "ANULACION",
+            detalle=f"Motivo: {motivo.strip()}",
+            usuario=usuario,
+            cursor=cursor,
+        )
     notificar_anulacion(exp)
     return exp, None
