@@ -10,6 +10,7 @@ from funcionario.procesamiento import cambiar_estado
 from servicios.historial import registrar_historial
 from servicios.notificaciones import notificar_registro, notificar_derivacion, notificar_anulacion
 
+
 FIRMAS_VALIDAS = ("MANUSCRITA", "DIGITAL")
 
 def tramites_validos():
@@ -130,7 +131,7 @@ def derivar_documento(codigo, usuario):
     if exp["estado"] != "RECIBIDO":
         return None, f"Solo se deriva un expediente RECIBIDO (estado actual: {exp['estado']})."
     cambiar_estado(exp, "DERIVADO", usuario,
-                   movimientos=[("DERIVACION", f"Derivado al área de {exp['area']}.")])
+               movimientos=[("DERIVACION", f"Derivado al área de {exp['area']}.")])
     notificar_derivacion(exp)
     return exp, None
 
