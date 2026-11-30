@@ -6,7 +6,9 @@
 from datetime import datetime
 from data.conexion import obtener_conexion, transaccion
 from data.expedientes import formatear_fecha
-
+from data.conexion import transaccion
+from data.expedientes import formatear_fecha
+# from servicios.historial import  listar_historial,ver_historial
 
 def _resolver_id_expediente(cursor, exp):
     if exp.get("id_expediente"):
