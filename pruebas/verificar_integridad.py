@@ -1,3 +1,4 @@
+import sys
 from data.conexion import transaccion, ErrorConexion
 
 CONSULTAS = [
@@ -9,13 +10,13 @@ CONSULTAS = [
     ('Codigos duplicados', 'SELECT COUNT(*) FROM (SELECT Codigo FROM dbo.Expediente GROUP BY Codigo HAVING COUNT(*) > 1) d'),
 ]
 
-def ejecutar(limpiar=True):
+def ejecutar(limpiar=False):
     with transaccion() as cur:
         print('=== 1. VERIFICACION DE INTEGRIDAD ===')
         errores = 0
         for nombre, sql in CONSULTAS:
             cur.execute(sql)
-            cant = cur.fetchone()
+            cant = cur.fetchone()[0]
             print(f'  - {nombre:<26}: {cant}')
             errores += cant
         if limpiar:
@@ -30,11 +31,11 @@ def ejecutar(limpiar=True):
         print('=== 3. CONTEO FINAL ===')
         for t in ['Area','Tramite','SubtipoTramite','Persona','Usuario','Expediente','HistorialExpediente','Notificacion']:
             cur.execute(f'SELECT COUNT(*) FROM dbo.{t}')
-            print(f'  - dbo.{t:<22}: {cur.fetchone()}')
+            print(f'  - dbo.{t:<22}: {cur.fetchone()[0]}')
         return errores == 0
 
 if __name__ == '__main__':
     try:
-        ejecutar(limpiar=True)
+        ejecutar(limpiar='--limpiar' in sys.argv)
     except ErrorConexion as e:
         print(f'[ERROR] {e}')
