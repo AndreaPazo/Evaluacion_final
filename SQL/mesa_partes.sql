@@ -228,3 +228,9 @@ SET IDENTITY_INSERT dbo.Usuario OFF;
 -- <<< FIN INTEGRANTE 3
 
 -- (Expedientes, historial y notificaciones empiezan vacíos)
+
+
+
+
+
+SELECT * FROM Expediente;
